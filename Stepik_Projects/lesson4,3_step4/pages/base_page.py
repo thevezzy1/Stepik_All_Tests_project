@@ -1,0 +1,27 @@
+import math
+from selenium.common.exceptions import NoAlertPresentException
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+
+
+class BasePage:
+    def __init__(self, browser, url):
+        self.browser = browser
+        self.url = url
+
+    def open(self):
+        self.browser.get(self.url)
+
+    def solve_quiz_and_get_code(self):
+        alert = WebDriverWait(self.browser, 10).until(EC.alert_is_present())
+        x = alert.text.split(" ")[2]
+        answer = str(math.log(abs(12 * math.sin(float(x)))))
+        alert.send_keys(answer)
+        alert.accept()
+
+        try:
+            alert = WebDriverWait(self.browser, 3).until(EC.alert_is_present())
+            print(f"Your code: {alert.text}")
+            alert.accept()
+        except Exception:
+            print("No second alert presented")
